@@ -7,7 +7,22 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-_client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+_client = None
+
+
+def _get_client() -> anthropic.Anthropic:
+    global _client
+    if _client is not None:
+        return _client
+    api_key = os.getenv("ANTHROPIC_API_KEY")
+    if not api_key:
+        try:
+            import streamlit as st
+            api_key = st.secrets.get("ANTHROPIC_API_KEY")
+        except Exception:
+            pass
+    _client = anthropic.Anthropic(api_key=api_key)
+    return _client
 
 _SYSTEM = (
     "You are a senior product analyst specializing in mobile app review intelligence. "
@@ -54,7 +69,7 @@ def _classify_batch(batch: list) -> dict:
         "Return ONLY a valid JSON array. No explanation."
     )
 
-    msg = _client.messages.create(
+    msg = _get_client().messages.create(
         model="claude-sonnet-4-6",
         max_tokens=2048,
         system=[{"type": "text", "text": _SYSTEM, "cache_control": {"type": "ephemeral"}}],
@@ -103,7 +118,7 @@ def analyze_topics(reviews: list, app_name: str) -> dict:
         "Return ONLY a valid JSON array of topic objects."
     )
 
-    msg = _client.messages.create(
+    msg = _get_client().messages.create(
         model="claude-sonnet-4-6",
         max_tokens=2048,
         messages=[{"role": "user", "content": prompt}],
@@ -168,7 +183,7 @@ Write a structured report using these exact sections in markdown:
 
 Be specific, data-driven, and actionable. Reference actual review themes and frequencies."""
 
-    msg = _client.messages.create(
+    msg = _get_client().messages.create(
         model="claude-sonnet-4-6",
         max_tokens=3000,
         messages=[{"role": "user", "content": prompt}],

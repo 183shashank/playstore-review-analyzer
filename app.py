@@ -1,5 +1,6 @@
 import json
 import math
+import os
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
@@ -363,6 +364,20 @@ def render_summary_tab(summary: str, topics: dict):
 # ─── main ────────────────────────────────────────────────────────────────────
 
 def main():
+    api_key = os.getenv("ANTHROPIC_API_KEY")
+    if not api_key:
+        try:
+            api_key = st.secrets.get("ANTHROPIC_API_KEY")
+        except Exception:
+            pass
+    if not api_key:
+        st.error(
+            "**ANTHROPIC_API_KEY is not set.**\n\n"
+            "- **Streamlit Cloud:** go to your app settings → Secrets, add `ANTHROPIC_API_KEY = \"sk-ant-...\"`\n"
+            "- **Local:** add `ANTHROPIC_API_KEY=sk-ant-...` to your `.env` file"
+        )
+        st.stop()
+
     init_db()
 
     with st.sidebar:
