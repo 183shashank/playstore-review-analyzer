@@ -1,4 +1,3 @@
-import json
 import math
 import os
 from datetime import datetime, timedelta, timezone
@@ -377,6 +376,10 @@ def main():
             "- **Local:** add `ANTHROPIC_API_KEY=sk-ant-...` to your `.env` file"
         )
         st.stop()
+
+    # Ensure background threads (ThreadPoolExecutor in analyzer.py) can read the key
+    # via os.getenv — st.secrets is not accessible outside the main Streamlit thread.
+    os.environ["ANTHROPIC_API_KEY"] = api_key
 
     init_db()
 
